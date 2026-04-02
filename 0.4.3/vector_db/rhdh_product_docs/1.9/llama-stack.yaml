@@ -1,0 +1,77 @@
+version: 2
+image_name: starter
+
+apis:
+- files
+- tool_runtime
+- vector_io
+- inference
+
+server:
+  port: 8321
+
+providers:
+  inference:
+  - config: {}
+    provider_id: sentence-transformers
+    provider_type: inline::sentence-transformers
+  files:
+  - config:
+      metadata_store:
+        table_name: files_metadata
+        backend: sql_default
+      storage_dir: /tmp/files
+    provider_id: meta-reference-files
+    provider_type: inline::localfs
+  tool_runtime:
+  - config: {}
+    provider_id: rag-runtime
+    provider_type: inline::rag-runtime
+  vector_io:
+  - config:
+      persistence:
+        namespace: vector_io::faiss
+        backend: kv_rag
+    provider_id: rhdh-product-docs-1_9
+    provider_type: inline::faiss
+storage:
+  backends:
+    kv_rag:
+      type: kv_sqlite
+      db_path: /rag-content/vector_db/rhdh_product_docs/1.9/faiss_store.db
+    kv_default:
+      type: kv_sqlite
+      db_path: /tmp/kv_store.db
+    sql_default:
+      type: sql_sqlite
+      db_path: /tmp/sql_store.db
+  stores:
+    metadata:
+      namespace: registry
+      backend: kv_default
+    inference:
+      table_name: inference_store
+      backend: sql_default
+    conversations:
+      table_name: openai_conversations
+      backend: sql_default
+registered_resources:
+  models:
+  - metadata:
+      embedding_dimension: 768
+    model_id: sentence-transformers/all-mpnet-base-v2
+    provider_id: sentence-transformers
+    provider_model_id: /rag-content/embeddings_model
+    model_type: embedding
+  vector_stores:
+  - embedding_dimension: 768
+    embedding_model: sentence-transformers//rag-content/embeddings_model
+    provider_id: rhdh-product-docs-1_9
+    vector_store_id: vs_1a573fb0-da4a-4379-ad6f-c541085fb606
+  shields: []
+  datasets: []
+  scoring_fns: []
+  benchmarks: []
+  tool_groups:
+  - toolgroup_id: builtin::rag
+    provider_id: rag-runtime
